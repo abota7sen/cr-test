@@ -206,6 +206,7 @@
     els.results.hidden = true;
     els.loadingState.hidden = false;
     setBusy(true);
+    window.dispatchEvent(new CustomEvent('cr:stats-loading', { detail: { tag } }));
 
     try {
       const params = new URLSearchParams({ tag });
@@ -225,6 +226,7 @@
       if (controller.signal.aborted) return;
       renderStats(payload);
       syncUrl(tag);
+      window.dispatchEvent(new CustomEvent('cr:stats-loaded', { detail: payload }));
     } catch (err) {
       if (err.name === 'AbortError' || controller.signal.aborted) return;
       els.results.hidden = true;
