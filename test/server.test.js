@@ -129,6 +129,9 @@ test('end-to-end server + mocked official API', async (t) => {
     assert.equal(data.winRate, 75);
     assert.equal(data.cached, false);
     assert.equal(data.source, 'official-api');
+    assert.match(data.summary, /عدد مرات الفوز 750 مرة/);
+    assert.match(data.summary, /وعدد مرات الخسارة 250 مرة/);
+    assert.match(data.summary, /نسبة الفوز 75 بالمئة/);
     assert.equal('trophies' in data, false);
     assert.equal('currentDeck' in data, false);
     assert.equal('expLevel' in data, false);
@@ -201,15 +204,26 @@ test('end-to-end server + mocked official API', async (t) => {
     const html = await fetch(`${base}/`);
     assert.equal(html.status, 200);
     assert.match(html.headers.get('content-type'), /text\/html/);
-    assert.match(await html.text(), /إحصائيات كلاش رويال/);
+    const htmlText = await html.text();
+    assert.match(htmlText, /إحصائيات كلاش رويال/);
+    assert.match(htmlText, /id="live-summary-btn"/);
+    assert.match(htmlText, /popover="manual"/);
+    assert.match(htmlText, /aria-modal="false"/);
 
     const css = await fetch(`${base}/styles.css`);
     assert.equal(css.status, 200);
     assert.match(css.headers.get('content-type'), /text\/css/);
+    const cssText = await css.text();
+    assert.match(cssText, /\.live-summary-popover::backdrop\s*\{\s*background:\s*transparent/);
 
     const js = await fetch(`${base}/app.js`);
     assert.equal(js.status, 200);
     assert.match(js.headers.get('content-type'), /javascript/);
+
+    const summaryJs = await fetch(`${base}/live-summary.js`);
+    assert.equal(summaryJs.status, 200);
+    assert.match(summaryJs.headers.get('content-type'), /javascript/);
+    assert.match(await summaryJs.text(), /documentPictureInPicture/);
 
     const head = await rawRequest(base, '/', 'HEAD');
     assert.equal(head.status, 200);
@@ -274,6 +288,7 @@ test('DEMO_MODE=true returns deterministic sample stats marked as demo', async (
   assert.equal(res.status, 200);
   const data = await res.json();
   assert.equal(data.source, 'demo');
+  assert.match(data.summary, /^بيانات تجريبية\./);
   assert.equal(data.tag, '#2PP');
   assert.equal(data.totalBattles, data.wins + data.losses + data.draws);
 });

@@ -667,7 +667,366 @@ input[aria-invalid="true"] {
   to { transform: rotate(360deg); }
 }
 
+/* ============================================================
+   Live Summary Button & Backdrop-free Floating Popup / PiP
+   ============================================================ */
+.btn-summary {
+  padding: 0.4rem 0.85rem;
+  font-size: 0.84rem;
+  color: #0b1324;
+  background: linear-gradient(180deg, #93c5fd 0%, #60a5fa 60%, #3b82f6 100%);
+  border-color: #bfdbfe;
+  box-shadow: 0 4px 14px -6px rgba(59, 130, 246, 0.7);
+}
+
+/*
+ * Non-modal popover: NO dimming backdrop, NO focus trap, NO page blocking.
+ * The popover box itself has a fully transparent background and no border.
+ */
+.live-summary-popover {
+  position: fixed;
+  inset: auto auto 14px 14px;
+  margin: 0;
+  padding: 0;
+  width: min(326px, calc(100vw - 24px));
+  max-width: calc(100vw - 24px);
+  height: auto;
+  max-height: calc(100vh - 28px);
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  overflow: visible;
+  box-shadow: none;
+}
+
+.live-summary-popover::backdrop {
+  background: transparent;
+  pointer-events: none;
+}
+
+.live-summary-popover:not(:popover-open):not(.is-fallback-open) {
+  display: none;
+}
+
+.live-summary-popover.is-fallback-open {
+  display: block;
+  z-index: 60;
+}
+
+.live-summary-popover.is-dragged {
+  inset: auto;
+}
+
+.live-summary-card {
+  width: 100%;
+  padding: 0.8rem 0.85rem;
+  border-radius: 14px;
+  border: 1px solid rgba(96, 165, 250, 0.38);
+  background: rgba(15, 25, 44, 0.93);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 14px 32px -12px rgba(0, 0, 0, 0.7);
+  font-size: 0.84rem;
+  line-height: 1.55;
+  user-select: none;
+}
+
+.ls-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  cursor: grab;
+  touch-action: none;
+}
+
+.ls-header:active {
+  cursor: grabbing;
+}
+
+.ls-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.ls-title-wrap h2 {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.ls-state-badge {
+  font-size: 0.68rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  color: var(--text-muted);
+  background: rgba(148, 163, 184, 0.12);
+  white-space: nowrap;
+}
+
+.live-summary-card.is-speaking .ls-state-badge {
+  color: #86efac;
+  background: rgba(34, 197, 94, 0.15);
+}
+
+.live-summary-card.is-paused .ls-state-badge {
+  color: var(--gold-soft);
+  background: rgba(251, 191, 36, 0.15);
+}
+
+/* Live audio equalizer */
+.ls-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 14px;
+  width: 14px;
+  flex-shrink: 0;
+}
+
+.ls-eq i {
+  display: block;
+  width: 3px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--blue-light);
+}
+
+.live-summary-card.is-speaking .ls-eq i {
+  background: var(--win);
+  animation: ls-eq-bounce 0.8s ease-in-out infinite;
+}
+
+.live-summary-card.is-speaking .ls-eq i:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.live-summary-card.is-speaking .ls-eq i:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes ls-eq-bounce {
+  0%, 100% { height: 4px; }
+  50% { height: 14px; }
+}
+
+.ls-window-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.ls-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.ls-icon-btn:hover {
+  color: var(--text);
+  background: rgba(148, 163, 184, 0.14);
+}
+
+.ls-icon-btn:focus-visible,
+.ls-btn:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
+}
+
+.ls-player {
+  margin-top: 0.35rem;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ls-chips {
+  display: flex;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+  margin-top: 0.45rem;
+}
+
+.ls-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 7px;
+  font-size: 0.74rem;
+  border: 1px solid var(--border);
+}
+
+.ls-chip strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.ls-chip-win { color: #86efac; background: rgba(34, 197, 94, 0.1); border-color: rgba(34, 197, 94, 0.25); }
+.ls-chip-loss { color: #fca5a5; background: rgba(239, 68, 68, 0.1); border-color: rgba(239, 68, 68, 0.25); }
+.ls-chip-draw { color: #fcd34d; background: rgba(245, 158, 11, 0.1); border-color: rgba(245, 158, 11, 0.25); }
+
+.ls-caption {
+  margin: 0.6rem 0 0.45rem;
+  max-height: 108px;
+  overflow-y: auto;
+  font-size: 0.86rem;
+  line-height: 1.75;
+  color: #e2e8f0;
+  user-select: text;
+}
+
+.ls-word {
+  border-radius: 4px;
+  padding-inline: 1px;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.ls-word.is-read {
+  color: #94a3b8;
+}
+
+.ls-word.is-current {
+  background: rgba(251, 191, 36, 0.28);
+  color: #fef08a;
+  font-weight: 700;
+}
+
+.ls-progress {
+  display: block;
+  width: 100%;
+  height: 5px;
+  border: 0;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(148, 163, 184, 0.18);
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.ls-progress::-webkit-progress-bar {
+  background: rgba(148, 163, 184, 0.18);
+  border-radius: 999px;
+}
+
+.ls-progress::-webkit-progress-value {
+  background: linear-gradient(90deg, var(--gold), var(--gold-soft));
+  border-radius: 999px;
+  transition: width 0.12s linear;
+}
+
+.ls-progress::-moz-progress-bar {
+  background: linear-gradient(90deg, var(--gold), var(--gold-soft));
+  border-radius: 999px;
+}
+
+.ls-notice {
+  margin: 0.4rem 0 0;
+  font-size: 0.72rem;
+  color: var(--gold-soft);
+}
+
+.ls-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.6rem;
+}
+
+.ls-btn {
+  padding: 0.3rem 0.6rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: rgba(30, 41, 59, 0.85);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.ls-btn:hover {
+  background: rgba(51, 65, 85, 0.95);
+}
+
+.ls-btn-primary {
+  background: linear-gradient(180deg, var(--gold-soft), var(--gold));
+  color: #0b1324;
+  border-color: #fde68a;
+}
+
+.ls-btn-primary:hover {
+  background: linear-gradient(180deg, #fef3c7, #fbbf24);
+}
+
+/* When moved into a Document Picture-in-Picture window */
+body.pip-mode {
+  margin: 0;
+  padding: 6px;
+  min-height: 100vh;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  background: transparent;
+}
+
+body.pip-mode .live-summary-card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  overflow: hidden;
+}
+
+body.pip-mode .ls-header {
+  cursor: default;
+}
+
+body.pip-mode .ls-caption {
+  flex: 1;
+  max-height: none;
+}
+
+@media (display-mode: picture-in-picture) {
+  body {
+    margin: 0;
+    padding: 6px;
+    background: transparent;
+  }
+}
+
 @media (max-width: 640px) {
+  .live-summary-popover {
+    inset: auto 12px 12px 12px;
+    width: auto;
+    max-width: none;
+  }
+
+  .live-summary-popover.is-dragged {
+    inset: auto;
+    width: min(326px, calc(100vw - 24px));
+  }
+
+  .player-meta {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
   .container {
     width: min(100% - 1.25rem, 860px);
     padding-block: 1.25rem 2rem;

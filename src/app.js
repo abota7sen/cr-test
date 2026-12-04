@@ -7,6 +7,7 @@ import { OfficialApiClient } from './clashRoyaleClient.js';
 import { DemoApiClient } from './demoClient.js';
 import { MissingTagError, RequestError } from './errors.js';
 import { extractWinLossStats } from './stats.js';
+import { buildPlayerSummary } from './summary.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DEFAULT_PUBLIC_DIR = path.resolve(__dirname, '..', 'public');
@@ -88,9 +89,11 @@ export function createApp(config, { client, publicDir = DEFAULT_PUBLIC_DIR } = {
 
     const { player, fetchedAt, cached } = await apiClient.getPlayer(rawTag, { refresh });
     const stats = extractWinLossStats(player);
+    const isDemo = apiClient.source === 'demo';
 
     sendJson(req, res, 200, {
       ...stats,
+      summary: buildPlayerSummary(stats, { isDemo }),
       fetchedAt,
       cached,
       source: apiClient.source,

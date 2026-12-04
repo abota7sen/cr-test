@@ -9,6 +9,7 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="stylesheet" href="/styles.css" />
     <script src="/app.js" defer></script>
+    <script src="/live-summary.js" defer></script>
   </head>
   <body>
     <div class="page-glow" aria-hidden="true"></div>
@@ -104,6 +105,21 @@
           <div class="player-meta">
             <span id="cache-badge" class="mini-badge" hidden>نسخة مخزنة مؤقتاً</span>
             <span id="updated-at" class="updated-at"></span>
+            <button
+              type="button"
+              id="live-summary-btn"
+              class="btn btn-summary"
+              aria-controls="live-summary-popover"
+              aria-expanded="false"
+              title="عرض وسماع ملخص الفوز والخسارة في نافذة منبثقة صغيرة"
+            >
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+              </svg>
+              <span>ملخص صوتي مباشر</span>
+            </button>
             <button type="button" id="refresh-btn" class="btn btn-icon" title="تحديث فوري من الـ API" aria-label="تحديث الإحصائيات الآن">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M21 12a9 9 0 1 1-2.64-6.36" />
@@ -177,5 +193,65 @@
         </p>
       </footer>
     </main>
+
+    <!--
+      Non-modal live summary popup:
+      - Uses Popover API (popover="manual") so there is NO dimming ::backdrop and no focus trap.
+      - Outer popover frame is fully transparent; can be moved into Document Picture-in-Picture.
+    -->
+    <div
+      id="live-summary-popover"
+      class="live-summary-popover"
+      popover="manual"
+      role="dialog"
+      aria-modal="false"
+      aria-labelledby="ls-title"
+    >
+      <article class="live-summary-card" id="live-summary-card">
+        <header class="ls-header" id="ls-header">
+          <div class="ls-title-wrap">
+            <span class="ls-eq" id="ls-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+            <h2 id="ls-title">ملخص مباشر</h2>
+            <span class="ls-state-badge" id="ls-state-badge">جاهز</span>
+          </div>
+          <div class="ls-window-actions">
+            <button type="button" id="ls-pip-btn" class="ls-icon-btn" title="فتح كنافذة عائمة مستقلة (PiP)" aria-label="فتح كنافذة عائمة مستقلة" hidden>
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="14" rx="2" />
+                <rect x="11" y="10" width="8" height="6" rx="1" fill="currentColor" />
+              </svg>
+            </button>
+            <button type="button" id="ls-close-btn" class="ls-icon-btn" title="إغلاق النافذة" aria-label="إغلاق نافذة الملخص">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+                <line x1="6" y1="6" x2="18" y2="18" />
+                <line x1="18" y1="6" x2="6" y2="18" />
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <div class="ls-player" id="ls-player" dir="auto">—</div>
+
+        <div class="ls-chips" aria-label="أرقام الملخص الحالية">
+          <span class="ls-chip ls-chip-win">فوز <strong id="ls-wins" dir="ltr">0</strong></span>
+          <span class="ls-chip ls-chip-loss">خسارة <strong id="ls-losses" dir="ltr">0</strong></span>
+          <span class="ls-chip ls-chip-draw">تعادل <strong id="ls-draws" dir="ltr">0</strong></span>
+        </div>
+
+        <p class="ls-caption" id="ls-caption"></p>
+        <progress class="ls-progress" id="ls-progress" max="100" value="0" aria-label="تقدم القراءة الصوتية"></progress>
+        <p class="ls-notice" id="ls-notice" role="status" hidden></p>
+
+        <footer class="ls-controls">
+          <button type="button" id="ls-play-btn" class="ls-btn ls-btn-primary">
+            <span id="ls-play-icon" aria-hidden="true">▶</span>
+            <span id="ls-play-label">تشغيل</span>
+          </button>
+          <button type="button" id="ls-replay-btn" class="ls-btn" title="إعادة القراءة من البداية">↺ إعادة</button>
+          <button type="button" id="ls-stop-btn" class="ls-btn" title="إيقاف الصوت">■ إيقاف</button>
+          <button type="button" id="ls-share-btn" class="ls-btn" title="إرسال أو نسخ نص الملخص">إرسال/نسخ</button>
+        </footer>
+      </article>
+    </div>
   </body>
 </html>
