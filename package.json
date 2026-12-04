@@ -1,0 +1,16 @@
+{
+  "name": "clash-royale-win-loss",
+  "version": "1.0.0",
+  "description": "واجهة HTML + CSS وخادم Node.js داخلي لجلب إحصائيات الفوز والخسارة فقط في Clash Royale عبر الـ API الرسمي",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=20.6.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test"
+  },
+  "license": "MIT"
+}
